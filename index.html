@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thần Số Học — Bản đồ con số của bạn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:        #1B2340;
+    --ink-deep:   #11162A;
+    --gold:       #D4AF6A;
+    --gold-soft:  #E8CE9A;
+    --jade:       #7A9E7E;
+    --parchment:  #F4F0E4;
+    --mist:       #A7A9BD;
+    --text-dark:  #17182A;
+    --text-light: #F4F0E4;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family:'Be Vietnam Pro', sans-serif;
+    background:var(--parchment);
+    color:var(--text-dark);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .serif{ font-family:'Cormorant Garamond', serif; }
+
+  /* ---------- Starfield hero background ---------- */
+  .sky{
+    position:relative;
+    background:radial-gradient(ellipse at 50% -10%, #283468 0%, var(--ink) 55%, var(--ink-deep) 100%);
+    color:var(--text-light);
+    overflow:hidden;
+    padding:64px 20px 96px;
+  }
+  .stars{ position:absolute; inset:0; }
+  .star{
+    position:absolute; width:2px; height:2px; border-radius:50%;
+    background:var(--gold-soft); opacity:0.5;
+    animation:twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.15; }
+    50%{ opacity:0.85; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .star{ animation:none; opacity:0.4; }
+  }
+
+  .hero-inner{ position:relative; z-index:2; max-width:640px; margin:0 auto; text-align:center; }
+  .eyebrow{
+    letter-spacing:0.28em; text-transform:uppercase; font-size:12px;
+    color:var(--gold); font-weight:500; margin-bottom:18px;
+  }
+  h1.title{
+    font-size:clamp(38px, 7vw, 58px); font-weight:600; line-height:1.08;
+    color:var(--text-light); margin-bottom:14px;
+  }
+  h1.title em{ color:var(--gold); font-style:italic; }
+  .subtitle{
+    font-size:16px; color:var(--mist); max-width:460px; margin:0 auto 40px;
+    line-height:1.6; font-weight:300;
+  }
+
+  /* ---------- Form card ---------- */
+  .form-card{
+    position:relative; z-index:2;
+    background:rgba(244,240,228,0.97);
+    color:var(--text-dark);
+    border-radius:18px;
+    padding:36px 30px;
+    max-width:460px; margin:0 auto;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.5);
+    text-align:left;
+  }
+  .field{ margin-bottom:20px; }
+  .field label{
+    display:block; font-size:13px; font-weight:600; letter-spacing:0.03em;
+    margin-bottom:8px; color:var(--ink);
+  }
+  .field input{
+    width:100%; padding:13px 14px; border-radius:10px;
+    border:1.5px solid #D8D2C0; background:#fff;
+    font-family:'Be Vietnam Pro', sans-serif; font-size:15px; color:var(--text-dark);
+    transition:border-color 0.15s ease;
+  }
+  .field input:focus{ outline:none; border-color:var(--gold); }
+  .field .row{ display:flex; gap:10px; }
+  .field .row input{ text-align:center; }
+  .hint{ font-size:12px; color:#8B8776; margin-top:6px; }
+
+  .btn-primary{
+    width:100%; padding:15px; border:none; border-radius:10px;
+    background:linear-gradient(135deg, var(--gold) 0%, #C9964B 100%);
+    color:var(--ink-deep); font-weight:700; font-size:15px; letter-spacing:0.02em;
+    cursor:pointer; margin-top:8px;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 10px 24px -8px rgba(212,175,106,0.6); }
+  .btn-primary:active{ transform:translateY(0); }
+
+  .error-msg{ color:#A6414B; font-size:13px; margin-top:10px; display:none; }
+
+  .nav-links{
+    position:relative; z-index:2; text-align:center; margin-top:28px;
+  }
+  .nav-links a{
+    color:var(--mist); font-size:13px; text-decoration:none; letter-spacing:0.02em;
+    border-bottom:1px solid transparent; padding-bottom:2px; cursor:pointer;
+  }
+  .nav-links a:hover{ color:var(--gold-soft); border-color:var(--gold-soft); }
+
+  /* ---------- Sections ---------- */
+  .view{ display:none; }
+  .view.active{ display:block; }
+
+  /* ---------- Result page ---------- */
+  .result-wrap{ max-width:920px; margin:0 auto; padding:56px 20px 80px; }
+  .result-header{ text-align:center; margin-bottom:8px; }
+  .result-name{ font-size:clamp(30px,5vw,42px); font-weight:600; color:var(--ink); }
+  .result-sub{ color:#7A7666; font-size:14px; margin-top:6px; letter-spacing:0.02em; }
+
+  /* Constellation diagram */
+  .constellation{ position:relative; max-width:420px; margin:44px auto 40px; aspect-ratio:1/1; }
+  .constellation svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .const-node{
+    position:absolute; width:104px; height:104px; margin:-52px 0 0 -52px;
+    border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--ink); color:var(--text-light); text-align:center;
+    box-shadow:0 12px 26px -10px rgba(27,35,64,0.5);
+    border:2px solid var(--gold);
+  }
+  .const-node .num{ font-family:'Cormorant Garamond',serif; font-size:34px; font-weight:600; color:var(--gold); line-height:1; }
+  .const-node .lbl{ font-size:9.5px; letter-spacing:0.05em; text-transform:uppercase; margin-top:4px; color:var(--mist); }
+  .const-node.n-top{ top:0; left:50%; }
+  .const-node.n-right{ top:50%; left:100%; }
+  .const-node.n-bottom{ top:100%; left:50%; }
+  .const-node.n-left{ top:50%; left:0; }
+
+  /* Cards grid */
+  .cards-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:20px; margin-bottom:36px; }
+  @media (max-width:640px){ .cards-grid{ grid-template-columns:1fr; } }
+  .num-card{
+    background:#fff; border-radius:16px; padding:26px 24px;
+    border-left:4px solid var(--gold);
+    box-shadow:0 8px 24px -14px rgba(27,35,64,0.25);
+  }
+  .num-card.jade{ border-left-color:var(--jade); }
+  .num-card .card-top{ display:flex; align-items:baseline; gap:14px; margin-bottom:10px; }
+  .num-card .big-num{ font-family:'Cormorant Garamond',serif; font-size:46px; font-weight:600; color:var(--ink); line-height:1; }
+  .num-card .card-title{ font-size:14px; font-weight:700; color:var(--ink); letter-spacing:0.01em; }
+  .num-card .card-title .zh{ display:block; font-size:11px; color:#9A9584; font-weight:400; margin-top:2px; }
+  .num-card p{ font-size:14px; line-height:1.65; color:#3B3A34; }
+  .master-tag{
+    display:inline-block; font-size:10px; letter-spacing:0.06em; text-transform:uppercase;
+    background:var(--gold-soft); color:#5C4419; padding:2px 8px; border-radius:20px; margin-left:8px;
+    vertical-align:middle;
+  }
+
+  .secondary-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:40px; }
+  @media (max-width:640px){ .secondary-grid{ grid-template-columns:1fr; } }
+  .mini-card{
+    background:#FBF9F3; border:1px solid #E7E1CF; border-radius:12px; padding:18px;
+    text-align:center;
+  }
+  .mini-card .mini-num{ font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:600; color:var(--ink); }
+  .mini-card .mini-title{ font-size:12px; font-weight:600; color:#6B6754; margin-top:4px; }
+  .mini-card .mini-text{ font-size:12px; color:#8A8672; margin-top:6px; line-height:1.5; }
+
+  /* Psychomatrix */
+  .matrix-section{ margin-bottom:44px; }
+  .section-heading{
+    font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:600; color:var(--ink);
+    text-align:center; margin-bottom:6px;
+  }
+  .section-sub{ text-align:center; font-size:13px; color:#8A8672; margin-bottom:26px; }
+  .matrix-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:340px; margin:0 auto;
+  }
+  .matrix-cell{
+    background:#fff; border:1px solid #E7E1CF; border-radius:10px; padding:14px 6px; text-align:center; min-height:74px;
+  }
+  .matrix-cell .digits{ font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--ink); letter-spacing:2px; }
+  .matrix-cell .digits.empty{ color:#D8D2C0; font-size:16px; }
+  .matrix-cell .meaning{ font-size:10px; color:#9A9584; margin-top:4px; }
+
+  .actions{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  .btn-outline{
+    padding:12px 24px; border-radius:10px; border:1.5px solid var(--ink);
+    background:transparent; color:var(--ink); font-weight:600; font-size:13px; cursor:pointer;
+    letter-spacing:0.02em;
+  }
+  .btn-outline:hover{ background:var(--ink); color:var(--text-light); }
+  .btn-outline.gold{ border-color:var(--gold); }
+  .btn-outline.gold:hover{ background:var(--gold); color:var(--ink-deep); }
+
+  /* ---------- About page ---------- */
+  .about-wrap{ max-width:680px; margin:0 auto; padding:64px 20px 80px; }
+  .about-wrap h2{ font-family:'Cormorant Garamond',serif; font-size:32px; color:var(--ink); margin-bottom:16px; }
+  .about-wrap h3{ font-family:'Cormorant Garamond',serif; font-size:22px; color:var(--ink); margin:28px 0 10px; }
+  .about-wrap p{ font-size:15px; line-height:1.75; color:#3B3A34; margin-bottom:14px; }
+  .about-wrap ul{ margin:0 0 14px 20px; }
+  .about-wrap li{ font-size:15px; line-height:1.75; color:#3B3A34; margin-bottom:6px; }
+  .back-link{ display:inline-block; margin-bottom:24px; color:var(--ink); font-size:13px; text-decoration:none; border-bottom:1px solid var(--ink); cursor:pointer; }
+
+  footer{
+    text-align:center; padding:26px 20px; font-size:12px; color:#A39F8C;
+  }
+
+  @media print{
+    .no-print{ display:none !important; }
+    body{ background:#fff; }
+    .sky{ background:none; color:var(--ink); padding:20px; }
+    .star{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME VIEW ============ -->
+<div id="view-home" class="view active">
+  <div class="sky">
+    <div class="stars" id="starfield"></div>
+    <div class="hero-inner">
+      <div class="eyebrow">Thần số học · Trường phái Pythagoras</div>
+      <h1 class="title">Con số của bạn,<br><em>đọc bằng dữ liệu</em></h1>
+      <p class="subtitle">Nhập họ tên đầy đủ và ngày sinh dương lịch. Hệ thống tính toán bằng công thức Pythagoras cổ điển và trả về bản đồ số học của riêng bạn — không suy diễn, không hoa mỹ.</p>
+
+      <div class="form-card">
+        <div class="field">
+          <label for="fullname">Họ và tên đầy đủ</label>
+          <input type="text" id="fullname" placeholder="Nguyễn Trung Tín" autocomplete="off">
+          <div class="hint">Có dấu hay không dấu đều được, hệ thống tự chuyển đổi.</div>
+        </div>
+        <div class="field">
+          <label>Ngày sinh (dương lịch)</label>
+          <div class="row">
+            <input type="number" id="day" placeholder="Ngày" min="1" max="31">
+            <input type="number" id="month" placeholder="Tháng" min="1" max="12">
+            <input type="number" id="year" placeholder="Năm" min="1900" max="2026">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="handleSubmit()">Xem bản đồ số học</button>
+        <div class="error-msg" id="errorMsg">Vui lòng nhập đầy đủ và chính xác họ tên cùng ngày sinh.</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-links no-print"><a onclick="showView('about')">Thần số học là gì? Cách đọc kết quả →</a></div>
+  <footer>Công cụ tra cứu mang tính tham khảo, dựa trên hệ thống số học Pythagoras phổ biến.<br>By Nguyễn Trung Tín</footer>
+</div>
+
+<!-- ============ RESULT VIEW ============ -->
+<div id="view-result" class="view">
+  <div class="result-wrap">
+    <div class="result-header">
+      <div class="result-name serif" id="rName">—</div>
+      <div class="result-sub" id="rDob">—</div>
+    </div>
+
+    <div class="constellation" id="constellation">
+      <svg viewBox="0 0 400 400"><line x1="200" y1="0" x2="400" y2="200" stroke="#D4AF6A" stroke-width="1.4" opacity="0.6"/><line x1="400" y1="200" x2="200" y2="400" stroke="#D4AF6A" stroke-width="1.4" opacity="0.6"/><line x1="200" y1="400" x2="0" y2="200" stroke="#D4AF6A" stroke-width="1.4" opacity="0.6"/><line x1="0" y1="200" x2="200" y2="0" stroke="#D4AF6A" stroke-width="1.4" opacity="0.6"/><line x1="200" y1="0" x2="200" y2="400" stroke="#D4AF6A" stroke-width="0.7" opacity="0.3"/><line x1="0" y1="200" x2="400" y2="200" stroke="#D4AF6A" stroke-width="0.7" opacity="0.3"/></svg>
+      <div class="const-node n-top"><div class="num" id="cnLifePath">-</div><div class="lbl">Đường đời</div></div>
+      <div class="const-node n-right"><div class="num" id="cnDestiny">-</div><div class="lbl">Sứ mệnh</div></div>
+      <div class="const-node n-bottom"><div class="num" id="cnSoul">-</div><div class="lbl">Linh hồn</div></div>
+      <div class="const-node n-left"><div class="num" id="cnPersonality">-</div><div class="lbl">Nhân cách</div></div>
+    </div>
+
+    <div class="cards-grid" id="mainCards"></div>
+
+    <div class="secondary-grid" id="secondaryCards"></div>
+
+    <div class="matrix-section">
+      <div class="section-heading">Biểu đồ ngày sinh</div>
+      <div class="section-sub">Tần suất xuất hiện các chữ số trong ngày · tháng · năm sinh</div>
+      <div class="matrix-grid" id="matrixGrid"></div>
+    </div>
+
+    <div class="actions no-print">
+      <button class="btn-outline" onclick="showView('home')">← Tra cứu người khác</button>
+      <button class="btn-outline gold" onclick="window.print()">In / Lưu PDF</button>
+    </div>
+    <div style="text-align:center; margin-top:22px; font-size:11px; color:#A39F8C;">By Nguyễn Trung Tín</div>
+  </div>
+</div>
+
+<!-- ============ ABOUT VIEW ============ -->
+<div id="view-about" class="view">
+  <div class="about-wrap">
+    <a class="back-link no-print" onclick="showView('home')">← Quay lại trang chủ</a>
+    <h2>Thần số học là gì?</h2>
+    <p>Thần số học (Numerology) là hệ thống diễn giải tính cách và xu hướng cuộc đời dựa trên các con số rút ra từ họ tên và ngày sinh. Công cụ này dùng trường phái Pythagoras — bảng chữ cái được quy đổi thành số từ 1 đến 9, sau đó cộng và rút gọn theo quy tắc cố định.</p>
+
+    <h3>Cách đọc bốn chỉ số chính</h3>
+    <ul>
+      <li><strong>Số Đường đời</strong> — tính từ ngày sinh đầy đủ. Chỉ số bao quát nhất, phản ánh bài học và hướng đi chính của cả cuộc đời.</li>
+      <li><strong>Số Sứ mệnh</strong> — tính từ toàn bộ họ tên. Thể hiện năng lực và mục đích bạn hướng tới khi hành động ra bên ngoài.</li>
+      <li><strong>Số Linh hồn</strong> — tính từ các nguyên âm trong tên. Phản ánh mong muốn nội tâm, điều thực sự khiến bạn thấy thỏa mãn.</li>
+      <li><strong>Số Nhân cách</strong> — tính từ các phụ âm trong tên. Là ấn tượng bên ngoài, cách người khác nhìn nhận bạn khi mới gặp.</li>
+    </ul>
+
+    <h3>Số Thái độ và Năm cá nhân</h3>
+    <p>Số Thái độ (ngày + tháng sinh) cho biết phản xạ tự nhiên của bạn trước hoàn cảnh mới. Số Năm cá nhân thay đổi theo từng năm dương lịch, gợi ý chủ đề nổi bật trong 12 tháng hiện tại.</p>
+
+    <h3>Số Chủ đạo (Master Number)</h3>
+    <p>Ba con số 11, 22, 33 không được rút gọn về một chữ số. Chúng mang cường độ cao hơn — cả tiềm năng lẫn thử thách — nên được giữ nguyên xuyên suốt quá trình tính toán thay vì cộng tiếp thành 2, 4, 6.</p>
+
+    <h3>Giới hạn của công cụ</h3>
+    <p>Đây là công cụ tính toán và tổng hợp diễn giải phổ biến, mang tính tham khảo để tự nhìn lại bản thân — không phải công cụ tiên tri hay căn cứ để đưa ra quyết định quan trọng thay bạn.</p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   NUMEROLOGY ENGINE
+   ============================================================ */
+const LETTER_VALUES = {a:1,b:2,c:3,d:4,e:5,f:6,g:7,h:8,i:9,j:1,k:2,l:3,m:4,n:5,o:6,p:7,q:8,r:9,s:1,t:2,u:3,v:4,w:5,x:6,y:7,z:8};
+
+function removeDiacritics(str){
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+}
+function digitSum(n){ return String(n).split('').reduce((a,c)=>a+(parseInt(c,10)||0),0); }
+function reduceNum(n){
+  while(n>9 && n!==11 && n!==22 && n!==33){ n = digitSum(n); }
+  return n;
+}
+function isVowelChar(c){ return !!c && 'aeiou'.includes(c); }
+function classifyY(prev,next){
+  if(!prev && !next) return 'vowel';
+  if(!next){ return isVowelChar(prev) ? 'consonant' : 'vowel'; }
+  if(!prev){ return isVowelChar(next) ? 'consonant' : 'vowel'; }
+  if(isVowelChar(prev) && isVowelChar(next)) return 'consonant';
+  if(isVowelChar(prev) && !isVowelChar(next)) return 'vowel';
+  if(!isVowelChar(prev) && isVowelChar(next)) return 'consonant';
+  return 'vowel';
+}
+
+function analyzeName(fullName){
+  const clean = removeDiacritics(fullName).toLowerCase();
+  const words = clean.split(/\s+/).filter(Boolean);
+  let destinySum=0, soulSum=0, personalitySum=0;
+  words.forEach(word=>{
+    const letters = word.split('').filter(c=>/[a-z]/.test(c));
+    letters.forEach((c,idx)=>{
+      const val = LETTER_VALUES[c] || 0;
+      destinySum += val;
+      let vowel;
+      if(c==='y'){
+        const prev = idx>0 ? letters[idx-1] : null;
+        const next = idx<letters.length-1 ? letters[idx+1] : null;
+        vowel = classifyY(prev,next)==='vowel';
+      } else {
+        vowel = 'aeiou'.includes(c);
+      }
+      if(vowel) soulSum += val; else personalitySum += val;
+    });
+  });
+  return { destiny: reduceNum(destinySum), soulUrge: reduceNum(soulSum), personality: reduceNum(personalitySum) };
+}
+
+function analyzeDate(day, month, year, currentYear){
+  const dateDigits = `${day}${month}${year}`.split('').map(Number);
+  const lifePath = reduceNum(dateDigits.reduce((a,b)=>a+b,0));
+  const birthDay = reduceNum(day);
+  const attitude = reduceNum(digitSum(day)+digitSum(month));
+  const pyDigits = `${day}${month}${currentYear}`.split('').map(Number);
+  const personalYear = reduceNum(pyDigits.reduce((a,b)=>a+b,0));
+  const counts = {}; for(let i=1;i<=9;i++) counts[i]=0;
+  dateDigits.forEach(d=>{ if(d>=1 && d<=9) counts[d]++; });
+  return { lifePath, birthDay, attitude, personalYear, counts };
+}
+
+/* ============================================================
+   MEANINGS DATABASE (own wording, generic archetypes)
+   ============================================================ */
+const LIFE_PATH = {
+1:"Người khởi xướng. Thiên hướng độc lập, thích tự quyết định và dẫn đầu thay vì đi theo. Bài học lớn nhất là dùng ý chí mạnh mẽ mà không trở nên độc đoán.",
+2:"Người kết nối. Nhạy cảm, giỏi lắng nghe và làm việc nhóm, hướng đến sự hài hòa. Bài học là giữ vững chính kiến thay vì chỉ chiều theo người khác.",
+3:"Người biểu đạt. Óc sáng tạo, giao tiếp tốt, mang năng lượng lạc quan cho xung quanh. Bài học là biến ý tưởng thành thành phẩm cụ thể thay vì chỉ dừng ở lời nói.",
+4:"Người xây nền. Kỷ luật, thực tế, kiên trì theo đuổi kết quả lâu dài. Bài học là linh hoạt hơn để không bị cứng nhắc trước thay đổi.",
+5:"Người khai phá. Ham tự do, thích trải nghiệm mới và thay đổi liên tục. Bài học là duy trì cam kết đủ lâu để gặt hái thành quả thay vì bỏ cuộc giữa chừng.",
+6:"Người chăm sóc. Có trách nhiệm cao với gia đình và cộng đồng, thiên về phục vụ. Bài học là chăm lo cho người khác mà không quên nhu cầu của chính mình.",
+7:"Người tìm hiểu. Thiên về phân tích, nội tâm sâu, cần thời gian riêng để suy ngẫm. Bài học là chia sẻ hiểu biết ra bên ngoài thay vì giữ lại một mình.",
+8:"Người kiến tạo quyền lực. Có năng lực quản lý tài chính và tổ chức quy mô lớn. Bài học là dùng quyền lực và nguồn lực một cách công tâm.",
+9:"Người vị tha. Tầm nhìn rộng, quan tâm đến giá trị chung hơn lợi ích cá nhân. Bài học là hành động thiết thực thay vì chỉ ôm lý tưởng.",
+11:"Số chủ đạo — Người truyền cảm hứng. Trực giác mạnh, nhạy với những điều tinh tế mà người khác bỏ qua. Thử thách là làm chủ sự nhạy cảm ấy để nó trở thành sức mạnh thay vì áp lực.",
+22:"Số chủ đạo — Người kiến tạo tầm vóc lớn. Kết hợp tầm nhìn của số 11 với khả năng hiện thực hóa của số 4, có thể xây dựng những công trình có ảnh hưởng lâu dài. Thử thách là không để áp lực kỳ vọng lớn làm chùn bước.",
+33:"Số chủ đạo — Người dẫn dắt bằng yêu thương. Kết hợp sự sáng tạo của số 3 và tinh thần phục vụ của số 6 ở cường độ cao. Thử thách là không hy sinh bản thân quá mức vì người khác."
+};
+
+const DESTINY = {
+1:"Sứ mệnh dẫn đầu và mở đường. Bạn được sinh ra để khởi xướng, không phải để đi theo lối mòn có sẵn.",
+2:"Sứ mệnh gắn kết. Bạn góp giá trị lớn nhất khi làm cầu nối, dàn xếp và tạo sự hợp tác giữa các bên.",
+3:"Sứ mệnh truyền đạt. Khả năng diễn đạt, viết, nói hoặc sáng tạo là công cụ chính để bạn tạo ảnh hưởng.",
+4:"Sứ mệnh xây dựng hệ thống. Bạn tạo giá trị bền vững thông qua quy trình, kỷ luật và nền móng chắc chắn.",
+5:"Sứ mệnh mang lại thay đổi. Bạn có khả năng thích nghi nhanh và mở ra hướng đi mới cho những gì đã cũ.",
+6:"Sứ mệnh chăm lo cộng đồng. Trách nhiệm với gia đình, tổ chức hoặc nhóm nhỏ là nơi bạn phát huy tốt nhất.",
+7:"Sứ mệnh nghiên cứu và thấu hiểu. Bạn đóng góp bằng chiều sâu chuyên môn hơn là số lượng bề rộng.",
+8:"Sứ mệnh tạo dựng và quản lý nguồn lực. Bạn có năng lực điều hành công việc ở quy mô lớn, gắn với tài chính hoặc tổ chức.",
+9:"Sứ mệnh phụng sự giá trị chung. Công việc có ý nghĩa với bạn khi nó tạo ảnh hưởng vượt ra ngoài lợi ích cá nhân.",
+11:"Số chủ đạo — Sứ mệnh truyền cảm hứng bằng trực giác và tầm nhìn tinh thần, vượt trên những mục tiêu vật chất thông thường.",
+22:"Số chủ đạo — Sứ mệnh hiện thực hóa những ý tưởng lớn thành công trình cụ thể, có tác động ở quy mô cộng đồng hoặc xã hội.",
+33:"Số chủ đạo — Sứ mệnh dẫn dắt và chữa lành bằng tình thương, thường thể hiện qua vai trò giáo dục, cố vấn hoặc chăm sóc ở mức độ sâu."
+};
+
+const SOUL_URGE = {
+1:"Khao khát được độc lập và ghi dấu ấn riêng, không muốn bị hòa lẫn vào đám đông.",
+2:"Khao khát được yêu thương, gắn kết và sống trong các mối quan hệ hài hòa.",
+3:"Khao khát được thể hiện bản thân, được công nhận vì sự sáng tạo và niềm vui mình mang lại.",
+4:"Khao khát sự ổn định, trật tự và cảm giác an toàn từ nền tảng vững chắc.",
+5:"Khao khát tự do, trải nghiệm mới và không bị ràng buộc bởi khuôn khổ cố định.",
+6:"Khao khát được cần đến, được chăm sóc người thân yêu và tạo mái ấm cho người khác.",
+7:"Khao khát sự thật và hiểu biết sâu sắc, cần không gian riêng để suy ngẫm.",
+8:"Khao khát thành công vật chất và được công nhận vì năng lực điều hành, quản lý.",
+9:"Khao khát cống hiến cho điều lớn hơn bản thân, mong muốn thế giới tốt đẹp hơn.",
+11:"Số chủ đạo — Khao khát chạm đến những điều tinh thần sâu sắc, tìm ý nghĩa vượt trên đời sống vật chất.",
+22:"Số chủ đạo — Khao khát tạo ra di sản cụ thể, để lại điều gì đó bền vững cho nhiều người.",
+33:"Số chủ đạo — Khao khát yêu thương và nâng đỡ người khác một cách vô điều kiện."
+};
+
+const PERSONALITY = {
+1:"Người khác nhìn thấy ở bạn sự tự tin, quyết đoán và một phong thái độc lập rõ rệt.",
+2:"Người khác cảm nhận bạn là người dễ gần, nhẹ nhàng và biết lắng nghe.",
+3:"Người khác thấy bạn cởi mở, vui vẻ và có khiếu ăn nói tự nhiên.",
+4:"Người khác đánh giá bạn là người đáng tin cậy, nghiêm túc và có tổ chức.",
+5:"Người khác thấy bạn năng động, phóng khoáng và luôn sẵn sàng cho điều mới.",
+6:"Người khác cảm nhận bạn ấm áp, có trách nhiệm và quan tâm đến người xung quanh.",
+7:"Người khác thấy bạn kín đáo, sâu sắc và đôi khi khó đoán vì sự riêng tư.",
+8:"Người khác nhìn bạn như người có năng lực, quyền uy và phong thái chuyên nghiệp.",
+9:"Người khác cảm nhận ở bạn sự bao dung, rộng lượng và tầm nhìn vượt lợi ích cá nhân.",
+11:"Số chủ đạo — Người khác cảm nhận một nguồn năng lượng đặc biệt, nhạy cảm và giàu trực giác ở bạn.",
+22:"Số chủ đạo — Người khác thấy bạn vừa có tầm nhìn lớn vừa có năng lực thực thi đáng nể.",
+33:"Số chủ đạo — Người khác cảm nhận sự ấm áp và tinh thần phụng sự rất rõ nét ở bạn."
+};
+
+const DIGIT_SHORT = {1:"Ý chí",2:"Nhạy cảm",3:"Sáng tạo",4:"Kỷ luật",5:"Tự do",6:"Trách nhiệm",7:"Chiêm nghiệm",8:"Quyền lực",9:"Vị tha"};
+
+/* Pythagorean square layout */
+const GRID_LAYOUT = [3,6,9, 2,5,8, 1,4,7];
+
+/* ============================================================
+   UI LOGIC
+   ============================================================ */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+function buildStarfield(){
+  const field = document.getElementById('starfield');
+  let html = '';
+  for(let i=0;i<60;i++){
+    const top = Math.random()*100;
+    const left = Math.random()*100;
+    const delay = (Math.random()*4).toFixed(2);
+    const size = Math.random() > 0.85 ? 3 : 2;
+    html += `<div class="star" style="top:${top}%; left:${left}%; animation-delay:${delay}s; width:${size}px; height:${size}px;"></div>`;
+  }
+  field.innerHTML = html;
+}
+buildStarfield();
+
+function card(title, sub, num, meaningsObj, jade){
+  const isMaster = [11,22,33].includes(num);
+  return `<div class="num-card${jade?' jade':''}">
+    <div class="card-top">
+      <div class="big-num">${num}${isMaster?'<span class="master-tag">Chủ đạo</span>':''}</div>
+      <div class="card-title">${title}<span class="zh">${sub}</span></div>
+    </div>
+    <p>${meaningsObj[num]}</p>
+  </div>`;
+}
+
+function handleSubmit(){
+  const name = document.getElementById('fullname').value.trim();
+  const day = parseInt(document.getElementById('day').value, 10);
+  const month = parseInt(document.getElementById('month').value, 10);
+  const year = parseInt(document.getElementById('year').value, 10);
+  const errEl = document.getElementById('errorMsg');
+
+  const validDate = day>=1 && day<=31 && month>=1 && month<=12 && year>=1900 && year<=2026;
+  if(!name || !validDate){
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const currentYear = new Date().getFullYear();
+  const nameData = analyzeName(name);
+  const dateData = analyzeDate(day, month, year, currentYear);
+
+  // Header
+  document.getElementById('rName').textContent = name;
+  document.getElementById('rDob').textContent = `Sinh ngày ${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}/${year} · Năm cá nhân ${currentYear}: số ${dateData.personalYear}`;
+
+  // Constellation
+  document.getElementById('cnLifePath').textContent = dateData.lifePath;
+  document.getElementById('cnDestiny').textContent = nameData.destiny;
+  document.getElementById('cnSoul').textContent = nameData.soulUrge;
+  document.getElementById('cnPersonality').textContent = nameData.personality;
+
+  // Main cards
+  document.getElementById('mainCards').innerHTML =
+    card('Số Đường Đời','Life Path', dateData.lifePath, LIFE_PATH, false) +
+    card('Số Sứ Mệnh','Destiny', nameData.destiny, DESTINY, true) +
+    card('Số Linh Hồn','Soul Urge', nameData.soulUrge, SOUL_URGE, false) +
+    card('Số Nhân Cách','Personality', nameData.personality, PERSONALITY, true);
+
+  // Secondary cards
+  document.getElementById('secondaryCards').innerHTML = `
+    <div class="mini-card">
+      <div class="mini-num">${dateData.birthDay}</div>
+      <div class="mini-title">Số Ngày Sinh</div>
+      <div class="mini-text">Năng lực tự nhiên đi kèm bạn từ khi sinh ra, bổ trợ cho Số Đường Đời.</div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-num">${dateData.attitude}</div>
+      <div class="mini-title">Số Thái Độ</div>
+      <div class="mini-text">Phản xạ đầu tiên của bạn trước một tình huống hoặc con người mới.</div>
+    </div>
+    <div class="mini-card">
+      <div class="mini-num">${dateData.personalYear}</div>
+      <div class="mini-title">Năm Cá Nhân ${currentYear}</div>
+      <div class="mini-text">Chủ đề nổi bật cho bạn trong năm dương lịch hiện tại.</div>
+    </div>`;
+
+  // Psychomatrix
+  let gridHtml = '';
+  GRID_LAYOUT.forEach(d=>{
+    const count = dateData.counts[d];
+    const digitsStr = count>0 ? Array(count).fill(d).join('') : '';
+    gridHtml += `<div class="matrix-cell">
+      <div class="digits${count===0?' empty':''}">${digitsStr || '—'}</div>
+      <div class="meaning">${d} · ${DIGIT_SHORT[d]}</div>
+    </div>`;
+  });
+  document.getElementById('matrixGrid').innerHTML = gridHtml;
+
+  showView('result');
+}
+
+// Allow pressing Enter in form fields to submit
+['fullname','day','month','year'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown', e=>{
+    if(e.key==='Enter') handleSubmit();
+  });
+});
+</script>
+</body>
+</html>
